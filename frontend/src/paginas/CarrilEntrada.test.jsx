@@ -2,8 +2,23 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import CarrilEntrada from "./CarrilEntrada.jsx";
 import { guardarSesion } from "../auth/sesion.js";
 
+const CUPOS = [
+  { tipo_vehiculo: "CARRO", capacidad: 70, ocupados: 54, disponibles: 16 },
+  { tipo_vehiculo: "MOTO", capacidad: 30, ocupados: 30, disponibles: 0 },
+];
+
+// Simula el backend: GET /carril/cupos devuelve los cupos y el registro responde `cuerpo`.
 function responde(status, cuerpo) {
-  fetch.mockResolvedValue({ ok: status < 400, status, json: () => Promise.resolve(cuerpo) });
+  fetch.mockImplementation((url) => {
+    if (String(url).includes("/carril/cupos")) {
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(CUPOS) });
+    }
+    return Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(cuerpo) });
+  });
+}
+
+function llamadaDeRegistro() {
+  return fetch.mock.calls.find(([url]) => !String(url).includes("/carril/cupos"));
 }
 
 function registrar(placa) {
@@ -30,7 +45,7 @@ describe("pantalla Carril de entrada", () => {
     expect(await screen.findByText("Barrera abierta")).toBeTruthy();
     expect(screen.getByText("$3.850 (pendiente)")).toBeTruthy();
     expect(screen.getByLabelText("Placa ABC123")).toBeTruthy();
-    const cuerpo = JSON.parse(fetch.mock.calls[0][1].body);
+    const cuerpo = JSON.parse(llamadaDeRegistro()[1].body);
     expect(cuerpo).toEqual({ placa: "ABC123", confianza: 0.95, sede_id: 1 });
   });
 
@@ -65,7 +80,7 @@ describe("captura con la cámara (HU-13)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Encender cámara" }));
     fireEvent.click(await screen.findByRole("button", { name: "Capturar placa" }));
     expect(await screen.findByText("Barrera abierta")).toBeTruthy();
-    const [url, opciones] = fetch.mock.calls[0];
+    const [url, opciones] = llamadaDeRegistro();
     expect(url).toMatch(/\/carril\/entrada\/imagen$/);
     expect(opciones.body.get("imagen").name).toBe("placa.jpg");
     expect(opciones.body.get("sede_id")).toBe("1");
@@ -81,5 +96,40 @@ describe("captura con la cámara (HU-13)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Encender cámara" }));
     fireEvent.click(await screen.findByRole("button", { name: "Capturar placa" }));
     expect(await screen.findByText("Pendiente de validación")).toBeTruthy();
+  });
+});
+
+describe("lectura sin placa", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    guardarSesion({ token: "jwt", rol: "OPERADOR", usuario: "operador" });
+    globalThis.fetch = vi.fn();
+  });
+
+  it("si el lector no encuentra placa, lo muestra sin dejar la placa vacía", async () => {
+    responde(201, {
+      evento_id: 8, placa: null, confianza: 0, sede_id: 1,
+      fecha_hora: "2026-11-26T10:00:00-05:00", tipo_vehiculo: null,
+      barrera: "PENDIENTE_VALIDACION", motivo: "No se encontró una placa en la imagen",
+    });
+    registrar("ABC123");
+    expect(await screen.findByLabelText("Placa sin leer")).toBeTruthy();
+    expect(screen.getByText("Sin leer")).toBeTruthy();
+  });
+});
+
+describe("cupos en el carril de entrada (HU-08)", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    guardarSesion({ token: "jwt", rol: "OPERADOR", usuario: "operador" });
+    globalThis.fetch = vi.fn();
+    responde(201, {});
+  });
+
+  it("muestra los cupos libres por tipo y avisa cuando no hay", async () => {
+    render(<CarrilEntrada />);
+    expect(await screen.findByText("16 libres")).toBeTruthy();
+    expect(screen.getByText("Lleno")).toBeTruthy();
+    expect(screen.getByText("Carros · 54 de 70 ocupados")).toBeTruthy();
   });
 });

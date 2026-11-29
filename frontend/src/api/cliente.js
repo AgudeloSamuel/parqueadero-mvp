@@ -57,6 +57,7 @@ export const api = {
     formulario.append("sede_id", String(sedeId));
     return pedir("/carril/entrada/imagen", { metodo: "POST", cuerpo: formulario });
   },
+  cupos: (sedeId) => pedir(`/carril/cupos?sede_id=${sedeId}`),
   registrarSalida: (placa, sedeId) =>
     pedir("/carril/salida", { metodo: "POST", cuerpo: { placa, sede_id: sedeId } }),
 };
