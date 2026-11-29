@@ -27,3 +27,10 @@ export function saludo(fecha = new Date()) {
   if (h < 19) return "Buenas tardes";
   return "Buenas noches";
 }
+
+// "17:30:00" -> "5:30 p. m."
+export function horaDelDia(texto = "") {
+  const [h, m] = texto.split(":").map(Number);
+  const fecha = new Date(2000, 0, 1, h, m);
+  return fecha.toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" });
+}

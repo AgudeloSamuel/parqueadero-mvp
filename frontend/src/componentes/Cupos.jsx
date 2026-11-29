@@ -4,7 +4,7 @@ import { api } from "../api/cliente.js";
 const NOMBRES = { CARRO: "Carros", MOTO: "Motos" };
 
 // Anillo que muestra qué parte de la capacidad sigue libre.
-function Anillo({ libres, capacidad }) {
+export function Anillo({ libres, capacidad }) {
   const radio = 20;
   const perimetro = 2 * Math.PI * radio;
   const proporcion = capacidad > 0 ? libres / capacidad : 0;

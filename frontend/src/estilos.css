@@ -215,6 +215,18 @@ input[type="file"]::file-selector-button {
   .pendiente:hover { border-color: color-mix(in srgb, var(--texto) 25%, var(--borde)); }
 }
 
+/* Administración */
+.columnas-iguales { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.fila-tarifa { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.fila-tarifa .campo { min-width: 0; }
+.fila-tarifa input { width: 100%; }
+.fila-titulo { padding-bottom: 11px; font-weight: 600; }
+.nota { font-size: 0.85rem; }
+.cupos-admin { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.cupo-admin { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 16px; background: var(--superficie-2); }
+.cupo-admin .anillo { width: 64px; height: 64px; }
+.cupo-admin .anillo-fondo { stroke: var(--superficie); }
+
 /* Cupos */
 .cupos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .cupo { display: flex; align-items: center; gap: 12px; }
@@ -365,7 +377,7 @@ tbody tr:first-child { animation: aparecer 320ms var(--salida); }
 
 /* Pantallas angostas */
 @media (max-width: 960px) {
-  .columnas { grid-template-columns: 1fr; }
+  .columnas, .columnas-iguales, .cupos-admin { grid-template-columns: 1fr; }
   .login { grid-template-columns: 1fr; }
   .login-arte { padding: 28px; }
   .menu { gap: 16px; padding: 0 16px; overflow-x: auto; }

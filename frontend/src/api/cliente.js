@@ -64,6 +64,14 @@ export const api = {
   pendientes: (sedeId) => pedir(`/carril/pendientes?sede_id=${sedeId}`),
   validarLectura: (eventoId, placa) =>
     pedir(`/carril/eventos/${eventoId}/validar`, { metodo: "POST", cuerpo: { placa } }),
+  tarifas: () => pedir("/admin/tarifas"),
+  cambiarTarifas: (tipo, diurna, nocturna) =>
+    pedir(`/admin/tarifas/${tipo}`, { metodo: "PUT", cuerpo: { diurna, nocturna } }),
+  franjas: () => pedir("/admin/franjas"),
+  cambiarInicioNocturna: (inicio) => pedir("/admin/franjas", { metodo: "PUT", cuerpo: { inicio_nocturna: inicio } }),
+  cuposAdmin: (sedeId) => pedir(`/admin/cupos?sede_id=${sedeId}`),
+  cambiarCupo: (tipo, capacidad, sedeId) =>
+    pedir(`/admin/cupos/${tipo}?sede_id=${sedeId}`, { metodo: "PUT", cuerpo: { capacidad } }),
   cupos: (sedeId) => pedir(`/carril/cupos?sede_id=${sedeId}`),
   registrarSalida: (placa, sedeId) =>
     pedir("/carril/salida", { metodo: "POST", cuerpo: { placa, sede_id: sedeId } }),

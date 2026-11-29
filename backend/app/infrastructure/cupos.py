@@ -29,6 +29,11 @@ class CuposSQL:
         ).scalar_one()
         return capacidad
 
+    def cambiar_capacidad(self, tipo: str, capacidad: int) -> None:
+        self.sesion.execute(
+            update(CupoDB).where(CupoDB.tipo_vehiculo == tipo).values(capacidad=capacidad)
+        )
+
     def hay_cupo(self, sede_id: int, tipo: TipoVehiculo) -> bool:
         capacidad = self.sesion.execute(
             select(CupoDB.capacidad).where(CupoDB.tipo_vehiculo == tipo)

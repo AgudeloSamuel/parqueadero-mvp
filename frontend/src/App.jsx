@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import Administracion from "./paginas/Administracion.jsx";
 import Caja from "./paginas/Caja.jsx";
 import CarrilEntrada from "./paginas/CarrilEntrada.jsx";
 import CarrilSalida from "./paginas/CarrilSalida.jsx";
@@ -28,7 +29,7 @@ export default function App() {
         </Route>
         <Route element={<RutaProtegida rol="ADMIN" />}>
           <Route path="/consultas" element={<Pendiente titulo="Consultas" historia="la HU-11" />} />
-          <Route path="/admin" element={<Pendiente titulo="Administración" historia="la configuración (HU-09 y HU-10)" />} />
+          <Route path="/admin" element={<Administracion />} />
         </Route>
       </Route>
       <Route path="*" element={<Inicio />} />
