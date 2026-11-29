@@ -177,6 +177,15 @@ input[type="file"]::file-selector-button {
 .aviso svg { flex: none; margin-top: 2px; }
 .aviso-error { background: var(--rojo-suave); color: var(--rojo); }
 .aviso-info { background: var(--acento-suave); color: var(--acento); }
+.aviso-exito { background: var(--verde-suave); color: var(--verde); }
+
+/* Totales de la caja */
+.total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--superficie-2); }
+.total strong { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.total-cambio { background: var(--verde-suave); }
+.total-cambio strong { color: var(--verde); }
+.total-falta { background: var(--ambar-suave); }
+.total-falta strong { color: var(--ambar); }
 
 /* Estructura */
 .contenido { max-width: 1240px; margin: 0 auto; padding: 32px 28px 48px; display: flex; flex-direction: column; gap: 22px; }

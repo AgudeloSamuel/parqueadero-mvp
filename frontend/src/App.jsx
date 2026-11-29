@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import Caja from "./paginas/Caja.jsx";
 import CarrilEntrada from "./paginas/CarrilEntrada.jsx";
 import CarrilSalida from "./paginas/CarrilSalida.jsx";
 import Login from "./paginas/Login.jsx";
@@ -20,7 +21,7 @@ export default function App() {
       <Route element={<Plantilla />}>
         <Route element={<RutaProtegida rol="OPERADOR" />}>
           <Route path="/entrada" element={<CarrilEntrada />} />
-          <Route path="/caja" element={<Pendiente titulo="Caja" historia="la búsqueda de cobros por placa" />} />
+          <Route path="/caja" element={<Caja />} />
           <Route path="/salida" element={<CarrilSalida />} />
           <Route path="/validacion" element={<Pendiente titulo="Validación manual" historia="la HU-07" />} />
         </Route>
