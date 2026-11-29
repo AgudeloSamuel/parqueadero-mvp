@@ -1,11 +1,11 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Administracion from "./paginas/Administracion.jsx";
 import Caja from "./paginas/Caja.jsx";
+import Consultas from "./paginas/Consultas.jsx";
 import CarrilEntrada from "./paginas/CarrilEntrada.jsx";
 import CarrilSalida from "./paginas/CarrilSalida.jsx";
 import Login from "./paginas/Login.jsx";
 import ValidacionManual from "./paginas/ValidacionManual.jsx";
-import Pendiente from "./paginas/Pendiente.jsx";
 import Plantilla from "./componentes/Plantilla.jsx";
 import RutaProtegida from "./componentes/RutaProtegida.jsx";
 import { obtenerSesion } from "./auth/sesion.js";
@@ -28,7 +28,7 @@ export default function App() {
           <Route path="/validacion" element={<ValidacionManual />} />
         </Route>
         <Route element={<RutaProtegida rol="ADMIN" />}>
-          <Route path="/consultas" element={<Pendiente titulo="Consultas" historia="la HU-11" />} />
+          <Route path="/consultas" element={<Consultas />} />
           <Route path="/admin" element={<Administracion />} />
         </Route>
       </Route>

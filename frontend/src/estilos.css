@@ -215,6 +215,15 @@ input[type="file"]::file-selector-button {
   .pendiente:hover { border-color: color-mix(in srgb, var(--texto) 25%, var(--borde)); }
 }
 
+/* Consultas */
+.filtros { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+select {
+  height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--borde);
+  background: var(--superficie); color: var(--texto); font: inherit; font-size: 1rem;
+}
+select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 4px var(--acento-suave); }
+.paginacion { display: flex; align-items: center; justify-content: center; gap: 16px; }
+
 /* Administración */
 .columnas-iguales { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .fila-tarifa { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; }
@@ -377,7 +386,7 @@ tbody tr:first-child { animation: aparecer 320ms var(--salida); }
 
 /* Pantallas angostas */
 @media (max-width: 960px) {
-  .columnas, .columnas-iguales, .cupos-admin { grid-template-columns: 1fr; }
+  .columnas, .columnas-iguales, .cupos-admin, .filtros { grid-template-columns: 1fr; }
   .login { grid-template-columns: 1fr; }
   .login-arte { padding: 28px; }
   .menu { gap: 16px; padding: 0 16px; overflow-x: auto; }
