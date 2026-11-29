@@ -27,6 +27,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-}
       UMBRAL_CONFIANZA: ${UMBRAL_CONFIANZA:-0.80}
       LECTOR_PLACAS: ${LECTOR_PLACAS:-camara}
+      ANTI_PASSBACK: ${ANTI_PASSBACK:-activo}
       EASYOCR_MODULE_PATH: /var/cache/easyocr
     volumes:
       - easyocr_modelos:/var/cache/easyocr

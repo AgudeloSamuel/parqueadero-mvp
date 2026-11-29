@@ -283,6 +283,8 @@ def test_pago_sin_clave_es_422(cliente):
 def test_reingreso_despues_de_pagar_no_crea_otro_cobro(cliente, motor, monkeypatch):
     cobro_id = entrar(cliente)["id"]
     pagar(cliente, cobro_id)
+    salida = cliente.post("/api/v1/carril/salida", json={"placa": "ABC123", "sede_id": 1})
+    assert salida.json()["barrera"] == "ABIERTA"
     monkeypatch.setattr(carril, "ahora_bogota", lambda: el_dia(24, 19))
     reingreso = entrar(cliente)
 

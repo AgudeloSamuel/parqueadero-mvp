@@ -17,6 +17,8 @@ from app.application.generar_cobro import ServicioCobro
 from app.application.registrar_ingreso import (
     RegistrarIngreso,
     ResultadoIngreso,
+    ValidarAntiPassback,
+    anti_passback_activo,
     ValidarConfianza,
     ValidarCupo,
     ValidarHorario,
@@ -139,6 +141,11 @@ def obtener_registro(sesion: SesionCarril) -> RegistrarIngreso:
         validaciones=(
             ValidarHorario(),
             ValidarConfianza(float(os.environ.get("UMBRAL_CONFIANZA", "0.80"))),
+        )
+        + (
+            (ValidarAntiPassback(lambda placa, sede_id: ultima_entrada_sin_salida(placa, sede_id, sesion)),)
+            if anti_passback_activo(os.environ.get("ANTI_PASSBACK"))
+            else ()
         ),
         validar_cupo=ValidarCupo(cupos.hay_cupo),
         bloquear_cupo=cupos.bloquear,
