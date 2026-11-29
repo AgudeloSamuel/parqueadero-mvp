@@ -57,6 +57,13 @@ export const api = {
     formulario.append("sede_id", String(sedeId));
     return pedir("/carril/entrada/imagen", { metodo: "POST", cuerpo: formulario });
   },
+  buscarCobro: (placa, sedeId) =>
+    pedir(`/cobros/por-placa/${encodeURIComponent(placa.trim())}?sede_id=${sedeId}`),
+  pagarCobro: (cobroId, clave) =>
+    pedir(`/cobros/${cobroId}/pagos`, { metodo: "POST", encabezados: { "Idempotency-Key": clave } }),
+  pendientes: (sedeId) => pedir(`/carril/pendientes?sede_id=${sedeId}`),
+  validarLectura: (eventoId, placa) =>
+    pedir(`/carril/eventos/${eventoId}/validar`, { metodo: "POST", cuerpo: { placa } }),
   cupos: (sedeId) => pedir(`/carril/cupos?sede_id=${sedeId}`),
   registrarSalida: (placa, sedeId) =>
     pedir("/carril/salida", { metodo: "POST", cuerpo: { placa, sede_id: sedeId } }),
