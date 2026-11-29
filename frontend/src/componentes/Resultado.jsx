@@ -15,7 +15,7 @@ export function Resultado({ resultado, vacio, children }) {
   }
   return (
     <div className="resultado" key={resultado.evento_id}>
-      <Placa placa={resultado.placa} />
+      <Placa placa={resultado.placa ?? resultado.placa_leida} />
       <Barrera estado={resultado.barrera} motivo={resultado.motivo} />
       <dl className="datos">
         <dt>Vehículo</dt>
@@ -46,7 +46,7 @@ export function Historial({ filas, vacio }) {
         <tbody>
           {filas.map((h) => (
             <tr key={h.evento_id}>
-              <td className="celda-placa">{h.placa}</td>
+              <td className="celda-placa">{h.placa ?? h.placa_leida ?? "Sin leer"}</td>
               <td>{tipoVehiculo(h.tipo_vehiculo)}</td>
               <td className="numero">{hora(h.fecha_hora)}</td>
               <td>

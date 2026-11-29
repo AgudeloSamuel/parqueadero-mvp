@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Camera, Image, Keyboard } from "@phosphor-icons/react";
 import { api } from "../api/cliente.js";
 import Camara from "../componentes/Camara.jsx";
+import Cupos from "../componentes/Cupos.jsx";
 import { Historial, Resultado } from "../componentes/Resultado.jsx";
 import { pesos } from "../formato.js";
 
@@ -120,17 +121,23 @@ export default function CarrilEntrada() {
           {error && <p className="aviso aviso-error">{error}</p>}
         </section>
 
-        <section className="tarjeta" aria-live="polite">
-          <h2>Resultado</h2>
-          <Resultado resultado={resultado} vacio="Aquí verás la placa y la barrera cuando registres una lectura.">
-            {resultado && (
-              <>
-                <dt>Cobro del día</dt>
-                <dd>{resultado.cobro ? `${pesos(resultado.cobro.valor)} (${resultado.cobro.estado.toLowerCase()})` : "Sin cobro"}</dd>
-              </>
-            )}
-          </Resultado>
-        </section>
+        <div className="pila-columna">
+          <section className="tarjeta">
+            <h2>Cupos disponibles</h2>
+            <Cupos sedeId={SEDE_ID} version={historial.length} />
+          </section>
+          <section className="tarjeta" aria-live="polite">
+            <h2>Resultado</h2>
+            <Resultado resultado={resultado} vacio="Aquí verás la placa y la barrera cuando registres una lectura.">
+              {resultado && (
+                <>
+                  <dt>Cobro del día</dt>
+                  <dd>{resultado.cobro ? `${pesos(resultado.cobro.valor)} (${resultado.cobro.estado.toLowerCase()})` : "Sin cobro"}</dd>
+                </>
+              )}
+            </Resultado>
+          </section>
+        </div>
       </div>
 
       <section className="tarjeta">
