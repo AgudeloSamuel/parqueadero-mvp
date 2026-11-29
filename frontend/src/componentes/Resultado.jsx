@@ -28,7 +28,7 @@ export function Resultado({ resultado, vacio, children }) {
   );
 }
 
-// Tabla con las últimas lecturas del turno (se guardan solo en esta pantalla).
+// Tabla con los últimos movimientos del carril (vienen de GET /carril/movimientos).
 export function Historial({ filas, vacio }) {
   if (filas.length === 0) return <p className="suave historial-vacio">{vacio}</p>;
   return (

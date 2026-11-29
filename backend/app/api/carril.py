@@ -31,6 +31,7 @@ from app.domain.vehiculo import normalizar_placa
 from app.infrastructure import db
 from app.infrastructure.cobros import ConsultaTarifasSQL, RepositorioCobrosSQL
 from app.infrastructure.cupos import CuposSQL, Disponibilidad
+from app.infrastructure.adentro import ultimos_movimientos, vehiculos_adentro
 from app.infrastructure.entradas import ultima_entrada_sin_salida
 from app.infrastructure.eventos import (
     bloquear_pendiente,
@@ -130,6 +131,52 @@ def consultar_cupos(
     sesion: SesionCarril,
 ) -> list[Disponibilidad]:
     return CuposSQL(sesion).disponibles(sede_id)
+
+
+class VehiculoEnParqueadero(BaseModel):
+    evento_id: int
+    placa: str
+    tipo_vehiculo: TipoVehiculo | None
+    entrada: datetime
+    cobro_valor: int | None
+    cobro_estado: str | None
+
+
+@router.get("/adentro", dependencies=operador)
+def consultar_vehiculos_adentro(
+    sede_id: Annotated[int, Query(gt=0, le=2_147_483_647)],
+    sesion: SesionCarril,
+) -> list[VehiculoEnParqueadero]:
+    """Carros y motos que están dentro del parqueadero en este momento."""
+    return [VehiculoEnParqueadero(**vars(v)) for v in vehiculos_adentro(sede_id, sesion)]
+
+
+class Movimiento(BaseModel):
+    evento_id: int
+    tipo_evento: Literal["ENTRADA", "SALIDA"]
+    placa: str | None
+    placa_leida: str | None
+    tipo_vehiculo: TipoVehiculo | None
+    fecha_hora: datetime
+    barrera: str
+    motivo: str
+
+
+@router.get("/movimientos", dependencies=operador)
+def consultar_movimientos(
+    sede_id: Annotated[int, Query(gt=0, le=2_147_483_647)],
+    tipo: Literal["ENTRADA", "SALIDA"],
+    sesion: SesionCarril,
+    limite: Annotated[int, Query(ge=1, le=50)] = 10,
+) -> list[Movimiento]:
+    """Últimos ingresos o salidas, para que la pantalla los muestre aunque se recargue."""
+    return [
+        Movimiento(
+            evento_id=f.id, tipo_evento=f.tipo, placa=f.placa, placa_leida=f.placa_leida,
+            tipo_vehiculo=f.tipo_vehiculo, fecha_hora=f.fecha_hora, barrera=f.barrera, motivo=f.motivo,
+        )
+        for f in ultimos_movimientos(sede_id, tipo, limite, sesion)
+    ]
 
 
 def obtener_registro(sesion: SesionCarril) -> RegistrarIngreso:

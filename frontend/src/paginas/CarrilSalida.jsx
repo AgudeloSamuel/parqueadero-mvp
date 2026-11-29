@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api/cliente.js";
 import { Historial, Resultado } from "../componentes/Resultado.jsx";
 
@@ -6,12 +6,25 @@ const SEDE_ID = Number(import.meta.env.VITE_SEDE_ID ?? 1);
 
 // HU-06: validar la salida. El backend decide si la barrera abre:
 // cobro pagado o sin cobro → ABIERTA; cobro pendiente → CERRADA con el valor.
+// Las salidas recientes se piden al backend, así no se pierden al cambiar de pantalla.
 export default function CarrilSalida() {
   const [placa, setPlaca] = useState("");
   const [resultado, setResultado] = useState(null);
-  const [historial, setHistorial] = useState([]);
+  const [historial, setHistorial] = useState(null);
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
+
+  const cargarHistorial = useCallback(async () => {
+    try {
+      setHistorial(await api.movimientos(SEDE_ID, "SALIDA"));
+    } catch {
+      setHistorial((anterior) => anterior ?? []);
+    }
+  }, []);
+
+  useEffect(() => {
+    cargarHistorial();
+  }, [cargarHistorial]);
 
   async function validar(evento) {
     evento.preventDefault();
@@ -20,8 +33,8 @@ export default function CarrilSalida() {
     try {
       const datos = await api.registrarSalida(placa, SEDE_ID);
       setResultado(datos);
-      setHistorial((anteriores) => [datos, ...anteriores].slice(0, 10));
       setPlaca("");
+      cargarHistorial();
     } catch (e) {
       setResultado(null);
       setError(e.message);
@@ -62,7 +75,11 @@ export default function CarrilSalida() {
 
       <section className="tarjeta">
         <h2>Salidas recientes</h2>
-        <Historial filas={historial} vacio="Todavía no hay salidas en este turno." />
+        {historial === null ? (
+          <p className="suave historial-vacio">Cargando salidas...</p>
+        ) : (
+          <Historial filas={historial} vacio="Todavía no hay salidas registradas." />
+        )}
       </section>
     </>
   );

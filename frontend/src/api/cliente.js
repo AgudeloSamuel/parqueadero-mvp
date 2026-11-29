@@ -77,6 +77,9 @@ export const api = {
     return pedir(`/consultas/${que}?${parametros}`);
   },
   cupos: (sedeId) => pedir(`/carril/cupos?sede_id=${sedeId}`),
+  adentro: (sedeId) => pedir(`/carril/adentro?sede_id=${sedeId}`),
+  movimientos: (sedeId, tipo, limite = 10) =>
+    pedir(`/carril/movimientos?sede_id=${sedeId}&tipo=${tipo}&limite=${limite}`),
   registrarSalida: (placa, sedeId) =>
     pedir("/carril/salida", { metodo: "POST", cuerpo: { placa, sede_id: sedeId } }),
 };

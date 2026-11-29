@@ -4,6 +4,7 @@ export const PANTALLAS = [
   { ruta: "/entrada", nombre: "Carril de entrada", rol: "OPERADOR" },
   { ruta: "/caja", nombre: "Caja", rol: "OPERADOR" },
   { ruta: "/salida", nombre: "Carril de salida", rol: "OPERADOR" },
+  { ruta: "/adentro", nombre: "En el parqueadero", rol: "OPERADOR" },
   { ruta: "/validacion", nombre: "Validación manual", rol: "OPERADOR" },
   { ruta: "/consultas", nombre: "Consultas", rol: "ADMIN" },
   { ruta: "/admin", nombre: "Administración", rol: "ADMIN" },

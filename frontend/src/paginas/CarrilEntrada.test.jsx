@@ -7,18 +7,28 @@ const CUPOS = [
   { tipo_vehiculo: "MOTO", capacidad: 30, ocupados: 30, disponibles: 0 },
 ];
 
-// Simula el backend: GET /carril/cupos devuelve los cupos y el registro responde `cuerpo`.
-function responde(status, cuerpo) {
+const INGRESO_ANTERIOR = {
+  evento_id: 40, tipo_evento: "ENTRADA", placa: "QRS456", placa_leida: null, tipo_vehiculo: "CARRO",
+  fecha_hora: "2026-11-25T08:15:00-05:00", barrera: "ABIERTA", motivo: "Ingreso registrado",
+};
+
+const esConsulta = (url) => /\/carril\/(cupos|movimientos)/.test(String(url));
+
+// Simula el backend: los GET devuelven cupos e historial, y el registro responde `cuerpo`.
+function responde(status, cuerpo, historial = [INGRESO_ANTERIOR]) {
   fetch.mockImplementation((url) => {
     if (String(url).includes("/carril/cupos")) {
       return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(CUPOS) });
+    }
+    if (String(url).includes("/carril/movimientos")) {
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(historial) });
     }
     return Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(cuerpo) });
   });
 }
 
 function llamadaDeRegistro() {
-  return fetch.mock.calls.find(([url]) => !String(url).includes("/carril/cupos"));
+  return fetch.mock.calls.find(([url]) => !esConsulta(url));
 }
 
 function registrar(placa) {
@@ -107,14 +117,48 @@ describe("lectura sin placa", () => {
   });
 
   it("si el lector no encuentra placa, lo muestra sin dejar la placa vacía", async () => {
-    responde(201, {
+    const sinPlaca = {
       evento_id: 8, placa: null, confianza: 0, sede_id: 1,
       fecha_hora: "2026-11-26T10:00:00-05:00", tipo_vehiculo: null,
       barrera: "PENDIENTE_VALIDACION", motivo: "No se encontró una placa en la imagen",
-    });
+    };
+    responde(201, sinPlaca, [sinPlaca]);
     registrar("ABC123");
     expect(await screen.findByLabelText("Placa sin leer")).toBeTruthy();
-    expect(screen.getByText("Sin leer")).toBeTruthy();
+    expect(await screen.findByText("Sin leer")).toBeTruthy();
+  });
+});
+
+describe("últimos ingresos", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    guardarSesion({ token: "jwt", rol: "OPERADOR", usuario: "operador" });
+    globalThis.fetch = vi.fn();
+  });
+
+  it("los trae del backend al abrir la pantalla, así no se pierden al cambiar de sección", async () => {
+    responde(201, {});
+    render(<CarrilEntrada />);
+    expect(await screen.findByText("QRS456")).toBeTruthy();
+    const url = fetch.mock.calls.map(([u]) => String(u)).find((u) => u.includes("/carril/movimientos"));
+    expect(url).toMatch(/sede_id=1&tipo=ENTRADA&limite=10$/);
+  });
+
+  it("después de registrar vuelve a pedir la lista", async () => {
+    responde(201, {
+      evento_id: 41, placa: "ABC123", confianza: 0.95, sede_id: 1,
+      fecha_hora: "2026-11-25T10:45:00-05:00", tipo_vehiculo: "CARRO", barrera: "ABIERTA", motivo: "Ingreso registrado",
+    });
+    registrar("ABC123");
+    await screen.findByText("Barrera abierta");
+    const pedidos = fetch.mock.calls.filter(([u]) => String(u).includes("/carril/movimientos"));
+    expect(pedidos.length).toBe(2);
+  });
+
+  it("ya no ofrece leer la placa desde un archivo de foto", () => {
+    responde(201, {});
+    render(<CarrilEntrada />);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Cámara", "Manual"]);
   });
 });
 
