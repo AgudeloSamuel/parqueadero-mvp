@@ -217,6 +217,8 @@ def test_ingreso_de_carro_devuelve_el_cobro(cliente, motor, monkeypatch):
 
 
 def test_reingreso_por_la_api_reutiliza_el_cobro(cliente, motor, monkeypatch):
+    # Solo se prueba que el cobro se reutiliza; el bloqueo por anti-passback se prueba en la HU-12.
+    monkeypatch.setenv("ANTI_PASSBACK", "inactivo")
     monkeypatch.setattr(carril, "ahora_bogota", lambda: el_dia(23, 10))
     primero = cliente.post(RUTA, json={"placa": "ABC123", "confianza": 0.95, "sede_id": 1})
     monkeypatch.setattr(carril, "ahora_bogota", lambda: el_dia(23, 19))

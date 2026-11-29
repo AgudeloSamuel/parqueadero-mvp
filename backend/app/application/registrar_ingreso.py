@@ -40,6 +40,25 @@ class ValidarConfianza:
         return None
 
 
+def anti_passback_activo(valor: str | None) -> bool:
+    """El anti-passback se puede apagar con ANTI_PASSBACK=inactivo (por defecto está activo)."""
+    return (valor or "activo").strip().lower() not in {"0", "no", "false", "inactivo"}
+
+
+class ValidarAntiPassback:
+    """HU-12: una placa que figura adentro (ingreso sin salida) no puede volver a entrar."""
+
+    MOTIVO = "Alerta anti-passback: el vehículo ya está registrado adentro"
+
+    def __init__(self, ultima_entrada: Callable[[str, int], datetime | None]) -> None:
+        self.ultima_entrada = ultima_entrada
+
+    def __call__(self, lectura: LecturaPlaca, fecha_hora: datetime) -> Decision | None:
+        if lectura.placa is not None and self.ultima_entrada(lectura.placa, lectura.sede_id) is not None:
+            return Decision("CERRADA", self.MOTIVO)
+        return None
+
+
 class ValidarCupo:
     def __init__(self, hay_cupo: Callable[[int, TipoVehiculo], bool]) -> None:
         self.hay_cupo = hay_cupo

@@ -81,7 +81,10 @@ def test_filtra_por_placa_y_ordena_del_mas_reciente(cliente):
 
 def test_filtra_por_rango_de_fechas_y_estado(cliente):
     datos = eventos_de(cliente, desde="2026-11-27", hasta="2026-11-27", estado="cerrada")
-    assert [(e["placa"], e["motivo"]) for e in datos["items"]] == [("DEF456", "Pago pendiente: $3.850")]
+    assert [(e["placa"], e["motivo"]) for e in datos["items"]] == [
+        ("DEF456", "Pago pendiente: $3.850"),
+        ("ABC123", "Alerta anti-passback: el vehículo ya está registrado adentro"),
+    ]
 
 
 def test_pagina_los_resultados(cliente):
@@ -101,8 +104,8 @@ def test_consulta_cobros_por_estado(cliente):
     assert r.status_code == 200
     cobros = r.json()["items"]
     assert [(c["placa"], c["dia_operativo"], c["valor"]) for c in cobros] == [
-        ("ABC123", "2026-11-27", 3850), ("DEF456", "2026-11-27", 3850), ("ABC123", "2026-11-26", 3850),
-    ][: len(cobros)]
+        ("DEF456", "2026-11-27", 3850), ("ABC123", "2026-11-26", 3850),
+    ]
     assert all(c["estado"] == "PENDIENTE" for c in cobros)
 
 
