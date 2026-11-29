@@ -72,6 +72,10 @@ export const api = {
   cuposAdmin: (sedeId) => pedir(`/admin/cupos?sede_id=${sedeId}`),
   cambiarCupo: (tipo, capacidad, sedeId) =>
     pedir(`/admin/cupos/${tipo}?sede_id=${sedeId}`, { metodo: "PUT", cuerpo: { capacidad } }),
+  consultar: (que, filtros) => {
+    const parametros = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v !== "" && v != null));
+    return pedir(`/consultas/${que}?${parametros}`);
+  },
   cupos: (sedeId) => pedir(`/carril/cupos?sede_id=${sedeId}`),
   registrarSalida: (placa, sedeId) =>
     pedir("/carril/salida", { metodo: "POST", cuerpo: { placa, sede_id: sedeId } }),
