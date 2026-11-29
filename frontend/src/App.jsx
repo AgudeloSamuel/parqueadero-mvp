@@ -3,6 +3,7 @@ import Caja from "./paginas/Caja.jsx";
 import CarrilEntrada from "./paginas/CarrilEntrada.jsx";
 import CarrilSalida from "./paginas/CarrilSalida.jsx";
 import Login from "./paginas/Login.jsx";
+import ValidacionManual from "./paginas/ValidacionManual.jsx";
 import Pendiente from "./paginas/Pendiente.jsx";
 import Plantilla from "./componentes/Plantilla.jsx";
 import RutaProtegida from "./componentes/RutaProtegida.jsx";
@@ -23,7 +24,7 @@ export default function App() {
           <Route path="/entrada" element={<CarrilEntrada />} />
           <Route path="/caja" element={<Caja />} />
           <Route path="/salida" element={<CarrilSalida />} />
-          <Route path="/validacion" element={<Pendiente titulo="Validación manual" historia="la HU-07" />} />
+          <Route path="/validacion" element={<ValidacionManual />} />
         </Route>
         <Route element={<RutaProtegida rol="ADMIN" />}>
           <Route path="/consultas" element={<Pendiente titulo="Consultas" historia="la HU-11" />} />

@@ -201,6 +201,20 @@ input[type="file"]::file-selector-button {
 
 .pila-columna { display: flex; flex-direction: column; gap: 22px; }
 
+/* Lecturas pendientes */
+.lista-pendientes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pendiente {
+  width: 100%; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px;
+  padding: 12px 14px; border-radius: 14px; border: 1px solid var(--borde); background: var(--superficie);
+  font: inherit; color: var(--texto); text-align: left; cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms var(--salida);
+}
+.pendiente:active { transform: scale(0.99); }
+.pendiente[aria-pressed="true"] { border-color: var(--acento); background: var(--acento-suave); }
+@media (hover: hover) and (pointer: fine) {
+  .pendiente:hover { border-color: color-mix(in srgb, var(--texto) 25%, var(--borde)); }
+}
+
 /* Cupos */
 .cupos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .cupo { display: flex; align-items: center; gap: 12px; }
