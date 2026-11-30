@@ -2,9 +2,21 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import CarrilSalida from "./CarrilSalida.jsx";
 import { guardarSesion } from "../auth/sesion.js";
 
+const SALIDA_ANTERIOR = {
+  evento_id: 30, tipo_evento: "SALIDA", placa: "TUV987", placa_leida: null, tipo_vehiculo: "CARRO",
+  fecha_hora: "2026-11-25T09:00:00-05:00", barrera: "ABIERTA", motivo: "Pago verificado",
+};
+
+// GET /carril/movimientos devuelve las salidas anteriores; el POST responde `cuerpo`.
 function responde(status, cuerpo) {
-  fetch.mockResolvedValue({ ok: status < 400, status, json: () => Promise.resolve(cuerpo) });
+  fetch.mockImplementation((url) =>
+    String(url).includes("/carril/movimientos")
+      ? Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve([SALIDA_ANTERIOR]) })
+      : Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(cuerpo) }),
+  );
 }
+
+const llamadaDeSalida = () => fetch.mock.calls.find(([url]) => String(url).endsWith("/carril/salida"));
 
 function validar(placa) {
   render(<CarrilSalida />);
@@ -25,7 +37,7 @@ describe("pantalla Carril de salida (HU-06)", () => {
     responde(201, { ...base, placa: "ABC123", barrera: "ABIERTA", motivo: "Pago verificado" });
     validar("ABC123");
     expect(await screen.findByText("Barrera abierta")).toBeTruthy();
-    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ placa: "ABC123", sede_id: 1 });
+    expect(JSON.parse(llamadaDeSalida()[1].body)).toEqual({ placa: "ABC123", sede_id: 1 });
   });
 
   it("con pago pendiente muestra la barrera cerrada y manda a la caja", async () => {
@@ -33,6 +45,12 @@ describe("pantalla Carril de salida (HU-06)", () => {
     validar("KLM321");
     expect(await screen.findByText("Barrera cerrada")).toBeTruthy();
     expect(screen.getByText("El conductor debe pasar por la caja.")).toBeTruthy();
+  });
+
+  it("muestra las salidas recientes guardadas en el backend", async () => {
+    responde(201, {});
+    render(<CarrilSalida />);
+    expect(await screen.findByText("TUV987")).toBeTruthy();
   });
 
   it("con placa inválida muestra el error", async () => {

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Camera, Image, Keyboard } from "@phosphor-icons/react";
+import { useCallback, useEffect, useState } from "react";
+import { Camera, Keyboard } from "@phosphor-icons/react";
 import { api } from "../api/cliente.js";
 import Camara from "../componentes/Camara.jsx";
 import Cupos from "../componentes/Cupos.jsx";
@@ -10,21 +10,33 @@ const SEDE_ID = Number(import.meta.env.VITE_SEDE_ID ?? 1);
 
 const MODOS = [
   { id: "camara", nombre: "Cámara", Icono: Camera },
-  { id: "foto", nombre: "Foto", Icono: Image },
   { id: "manual", nombre: "Manual", Icono: Keyboard },
 ];
 
 // HU-02 y HU-13: registrar el ingreso por placa. La placa se lee con la cámara
-// del PC (el OCR del backend lee la foto), desde una imagen guardada o con el simulador.
+// (el OCR del backend lee el recuadro de la placa) o se escribe a mano (simulador).
+// Los últimos ingresos se piden al backend, así no se pierden al cambiar de pantalla.
 export default function CarrilEntrada() {
   const [modo, setModo] = useState("camara");
   const [placa, setPlaca] = useState("");
   const [confianza, setConfianza] = useState("0.95");
-  const [imagen, setImagen] = useState(null);
   const [resultado, setResultado] = useState(null);
-  const [historial, setHistorial] = useState([]);
+  const [historial, setHistorial] = useState(null);
+  const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
+
+  const cargarHistorial = useCallback(async () => {
+    try {
+      setHistorial(await api.movimientos(SEDE_ID, "ENTRADA"));
+    } catch {
+      setHistorial((anterior) => anterior ?? []);
+    }
+  }, []);
+
+  useEffect(() => {
+    cargarHistorial();
+  }, [cargarHistorial]);
 
   async function registrar(leer) {
     setError("");
@@ -32,8 +44,9 @@ export default function CarrilEntrada() {
     try {
       const datos = await leer();
       setResultado(datos);
-      setHistorial((anteriores) => [datos, ...anteriores].slice(0, 10));
       setPlaca("");
+      setVersion((v) => v + 1);
+      cargarHistorial();
     } catch (e) {
       setResultado(null);
       setError(e.message);
@@ -83,19 +96,6 @@ export default function CarrilEntrada() {
 
           {modo === "camara" && <Camara onCaptura={porImagen} deshabilitado={cargando} />}
 
-          {modo === "foto" && (
-            <div className="pila">
-              <label className="campo">
-                Foto de la placa
-                <input type="file" accept="image/png,image/jpeg" onChange={(e) => setImagen(e.target.files[0] ?? null)} />
-              </label>
-              <div className="fila">
-                <button type="button" className="boton boton-primario" onClick={() => porImagen(imagen)} disabled={!imagen || cargando}>
-                  Leer imagen
-                </button>
-              </div>
-            </div>
-          )}
 
           {modo === "manual" && (
             <form className="pila" onSubmit={porPlaca}>
@@ -124,7 +124,7 @@ export default function CarrilEntrada() {
         <div className="pila-columna">
           <section className="tarjeta">
             <h2>Cupos disponibles</h2>
-            <Cupos sedeId={SEDE_ID} version={historial.length} />
+            <Cupos sedeId={SEDE_ID} version={version} />
           </section>
           <section className="tarjeta" aria-live="polite">
             <h2>Resultado</h2>
@@ -142,7 +142,11 @@ export default function CarrilEntrada() {
 
       <section className="tarjeta">
         <h2>Últimos ingresos</h2>
-        <Historial filas={historial} vacio="Todavía no hay ingresos en este turno." />
+        {historial === null ? (
+          <p className="suave historial-vacio">Cargando ingresos...</p>
+        ) : (
+          <Historial filas={historial} vacio="Todavía no hay ingresos registrados." />
+        )}
       </section>
     </>
   );

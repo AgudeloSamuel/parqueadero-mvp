@@ -279,8 +279,14 @@ select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 4px
   background-size: 14px 14px;
 }
 .camara-guia {
-  position: absolute; left: 50%; top: 50%; width: 44%; aspect-ratio: 2.4 / 1; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 50%; width: 62%; aspect-ratio: 2 / 1; transform: translate(-50%, -50%);
   border: 2px dashed rgb(255 255 255 / 0.85); border-radius: 12px; box-shadow: 0 0 0 999px rgb(0 0 0 / 0.18);
+}
+
+.camara-pista {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  padding: 6px 12px; border-radius: 999px; background: rgb(0 0 0 / 0.55); color: #fff;
+  font-size: 0.8rem; font-weight: 500; white-space: nowrap;
 }
 
 /* Placa colombiana */
@@ -399,3 +405,17 @@ tbody tr:first-child { animation: aparecer 320ms var(--salida); }
   .dibujo-barrera .brazo, .segmentos-indicador { transition-duration: 1ms; }
   .resultado, tbody tr:first-child { animation: none; }
 }
+
+/* En el parqueadero */
+.segmento-conteo {
+  display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; margin-left: 2px;
+  border-radius: 999px; background: color-mix(in srgb, var(--texto) 8%, transparent);
+  font-size: 0.75rem; font-variant-numeric: tabular-nums;
+}
+.campo-busqueda {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px;
+  border: 1px solid var(--borde); border-radius: 12px; background: var(--superficie); color: var(--texto-suave);
+}
+.campo-busqueda:focus-within { border-color: var(--acento); box-shadow: 0 0 0 4px var(--acento-suave); }
+.campo-busqueda input { border: 0; background: none; padding: 0; height: 100%; width: 14ch; border-radius: 0; }
+.campo-busqueda input:focus { box-shadow: none; }

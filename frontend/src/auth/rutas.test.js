@@ -3,7 +3,7 @@ import { inicioDe, pantallasDe } from "./rutas.js";
 describe("rutas por rol (F-10)", () => {
   it("el operador no ve Administración ni Consultas", () => {
     const nombres = pantallasDe("OPERADOR").map((p) => p.nombre);
-    expect(nombres).toEqual(["Carril de entrada", "Caja", "Carril de salida", "Validación manual"]);
+    expect(nombres).toEqual(["Carril de entrada", "Caja", "Carril de salida", "En el parqueadero", "Validación manual"]);
   });
 
   it("cada rol empieza en su primera pantalla", () => {

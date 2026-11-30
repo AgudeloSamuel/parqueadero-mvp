@@ -4,6 +4,7 @@ import Caja from "./paginas/Caja.jsx";
 import Consultas from "./paginas/Consultas.jsx";
 import CarrilEntrada from "./paginas/CarrilEntrada.jsx";
 import CarrilSalida from "./paginas/CarrilSalida.jsx";
+import EnParqueadero from "./paginas/EnParqueadero.jsx";
 import Login from "./paginas/Login.jsx";
 import ValidacionManual from "./paginas/ValidacionManual.jsx";
 import Plantilla from "./componentes/Plantilla.jsx";
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="/entrada" element={<CarrilEntrada />} />
           <Route path="/caja" element={<Caja />} />
           <Route path="/salida" element={<CarrilSalida />} />
+          <Route path="/adentro" element={<EnParqueadero />} />
           <Route path="/validacion" element={<ValidacionManual />} />
         </Route>
         <Route element={<RutaProtegida rol="ADMIN" />}>
