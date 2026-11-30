@@ -1,127 +1,175 @@
-# parqueadero-mvp
+# MVP Parqueadero
 
-## Ejecutar el esqueleto
+Sistema de control de ingreso, cobro y salida de vehículos por lectura de placa.
+Proyecto de **Ingeniería de Software II**, Universidad Autónoma de Manizales (2026).
 
-Con Docker Desktop iniciado, ejecuta desde la raíz del repositorio:
+**Versión:** 1.0.0
 
-```powershell
-Copy-Item .env.example .env
+## Equipo
+
+| Integrante | Rol |
+|---|---|
+| Samuel Agudelo | Product Owner y desarrollo backend |
+| Tomás Martínez Jaramillo | Scrum Master y desarrollo frontend |
+| Isaac Gracia | Desarrollo backend |
+
+## ¿Qué hace?
+
+- Lee la placa con la cámara del computador (EasyOCR) o con un simulador.
+- Clasifica el vehículo: `ABC123` es carro y `ABC12D` es moto.
+- Genera un único cobro por placa, sede y día:
+  - Carro: $3.850 antes de las 5:30 p. m. y $1.800 desde esa hora.
+  - Moto: sin cobro.
+- Registra el pago en efectivo sin duplicarlo (idempotente).
+- Abre la barrera de salida solo si el cobro está pagado o no existe.
+- Envía a validación manual las lecturas con confianza menor a 0,80.
+- Controla los cupos por tipo de vehículo (70 por defecto) y muestra **LLENO**.
+- Alerta anti-passback: no deja entrar una placa que ya está adentro.
+- Permite al administrador configurar tarifas, franja nocturna y cupos, y consultar los ingresos y salidas.
+- Horario: el ingreso funciona de 4:00 a. m. a 11:59 p. m.; la salida, las 24 horas.
+
+## Tecnologías
+
+| Componente | Tecnología |
+|---|---|
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic |
+| Base de datos | PostgreSQL 16 |
+| Lectura de placas | EasyOCR (CPU) |
+| Frontend | React 18, Vite 6, React Router |
+| Seguridad | JWT y contraseñas cifradas con bcrypt |
+| Pruebas | pytest (backend) y Vitest (frontend) |
+| Ejecución | Docker Compose |
+
+## Estructura
+
+```
+parqueadero-mvp/
+├── backend/
+│   ├── app/
+│   │   ├── domain/          # Reglas de negocio: vehículo, tarifa, cobro y sus estados, puertos
+│   │   ├── application/     # Casos de uso: ingreso, cobro, pago, salida, administración
+│   │   ├── infrastructure/  # Repositorios SQL, lectores de placas, seguridad
+│   │   └── api/             # Rutas HTTP y control de acceso por rol
+│   ├── migrations/          # Migraciones de Alembic (0001 a 0009)
+│   └── tests/               # Pruebas por historia de usuario
+├── frontend/src/            # Pantallas del operador y del administrador
+├── db/                      # Script de arranque de PostgreSQL
+├── docs/sprints/            # Registro de los sprints
+├── docker-compose.yml
+└── .env.example
 ```
 
-Ejecuta la copia una sola vez. Abre `.env` y asigna una contraseña local a
-`POSTGRES_PASSWORD`.
+## Requisitos
 
-```powershell
-docker compose up --build -d
+- **Docker Desktop** abierto (debe decir *Engine running*). Es lo único obligatorio.
+- Git, solo para clonar el repositorio.
+
+## Instalación
+
+### 1. Clonar el repositorio
+```bash
+git clone https://github.com/AgudeloSamuel/parqueadero-mvp.git
+cd parqueadero-mvp
+```
+
+### 2. Crear el archivo `.env`
+```bash
+cp .env.example .env
+```
+En PowerShell: `Copy-Item .env.example .env`
+
+Abre `.env` y completa como mínimo `POSTGRES_PASSWORD` y `JWT_SECRET`. Para generar un `JWT_SECRET` seguro:
+```bash
+docker run --rm python:3.12-slim python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+> El archivo `.env` **nunca se sube al repositorio**. Solo se versiona `.env.example`.
+
+| Variable | Valor por defecto | Descripción |
+|---|---|---|
+| `POSTGRES_DB` | `parqueadero` | Nombre de la base de datos |
+| `POSTGRES_USER` | `parqueadero` | Usuario de PostgreSQL |
+| `POSTGRES_PASSWORD` | *(obligatoria)* | Contraseña de PostgreSQL |
+| `DATABASE_URL` | *(vacía)* | Opcional, para usar otra base de datos |
+| `TZ` | `America/Bogota` | Zona horaria del día de cobro y las franjas |
+| `JWT_SECRET` | *(obligatoria)* | Clave para firmar las sesiones (mínimo 32 bytes) |
+| `UMBRAL_CONFIANZA` | `0.80` | Confianza mínima de la lectura |
+| `LECTOR_PLACAS` | `camara` | `camara` (EasyOCR) o `simulador` |
+| `ANTI_PASSBACK` | `activo` | `activo` o `inactivo` |
+
+### 3. Levantar los servicios
+```bash
+docker compose --profile frontend up --build -d
 docker compose ps
-Invoke-RestMethod http://localhost:8000/health
-docker compose exec backend python -m pytest -v
 ```
+La primera construcción tarda entre 10 y 20 minutos porque descarga PyTorch para el OCR.
 
-`GET /health` devuelve `{"status":"ok"}` cuando responde la API. La
-documentación interactiva está en <http://localhost:8000/docs>. El estado de
-PostgreSQL se ve en `docker compose ps` y los datos se conservan en un volumen.
+### 4. Crear la base de datos (elige una opción)
 
-Cuando se integre React con Vite y su `package-lock.json`, levanta también el
-frontend en el puerto 5173 con `docker compose --profile frontend up --build -d`.
-
-## HU-01. Iniciar sesión
-
-Agrega una clave aleatoria propia de al menos 32 bytes en `JWT_SECRET` en tu
-`.env`. Levanta los servicios y aplica la migración para crear la tabla
-`usuarios`, incluso si ya tenías un volumen de PostgreSQL del esqueleto.
-Las tablas de cada historia se crean con migraciones de Alembic. El script
-`db/init.sql` se ejecuta solo al inicializar un volumen vacío.
-
-Por defecto, el backend se conecta al servicio `db` con los valores
-`POSTGRES_*` de `.env`. Para indicar otra conexión, configura `DATABASE_URL`
-en el mismo archivo con el formato
-`postgresql+psycopg2://usuario:clave@host:5432/base`. Usa `db` como host
-si la base está en el mismo Compose y codifica los caracteres reservados de
-la contraseña en la URL, por ejemplo `@` como `%40`.
-
-```powershell
-docker compose up --build -d
+**Opción A: migraciones y usuarios propios**
+```bash
 docker compose exec backend alembic upgrade head
 docker compose exec backend python -m app.infrastructure.crear_usuario admin ADMIN
 docker compose exec backend python -m app.infrastructure.crear_usuario operador OPERADOR
 ```
 
-Cada comando de creación solicita la contraseña sin mostrarla y guarda su hash
-bcrypt. Desde <http://localhost:8000/docs> se puede llamar a
-`POST /api/v1/auth/login` con el JSON `{"username":"admin","password":"..."}`.
-La respuesta entrega `access_token` y `rol`. El cliente React usa `rol` para
-navegar a la pantalla correspondiente y envía `Authorization: Bearer <token>`
-en las solicitudes protegidas.
+**Opción B: script SQL completo** (incluye usuarios de demostración)
+```bash
+docker compose cp parqueadero_mvp.sql db:/tmp/parqueadero_mvp.sql
+docker compose exec db psql -U parqueadero -d parqueadero -v ON_ERROR_STOP=1 -f /tmp/parqueadero_mvp.sql
+```
+Usuarios de demostración: `admin / Admin123` y `operador / Operador123`. Elimínalos en un entorno real.
 
-`GET /api/v1/admin/acceso` y `GET /api/v1/consultas/acceso` permiten comprobar
-el acceso de ADMIN. La ruta `GET /api/v1/admin/tarifas` comprueba el permiso
-desde HU-01 y responde 501 para ADMIN hasta que HU-09 implemente tarifas.
+## Uso
 
-## HU-02. Registrar ingreso por placa
+| Dirección | Descripción |
+|---|---|
+| http://localhost:5173 | Aplicación web |
+| http://localhost:8000/docs | Documentación de la API (Swagger) |
+| http://localhost:8000/health | Prueba de vida: `{"status":"ok"}` |
 
-Levanta el backend y aplica la migración que crea la tabla `eventos`.
-Usa `-p parqueadero-hu01` después de `docker compose` en todos los comandos
-si tu base de HU-01 está en ese proyecto de Compose.
+- **Operador:** Carril de entrada, Caja, Carril de salida, En el parqueadero y Validación manual.
+- **Administrador:** Administración (tarifas, franja nocturna y cupos) y Consultas.
 
-```powershell
-docker compose up --build -d
-docker compose exec backend alembic upgrade head
-docker compose exec backend python -m pytest -v --color=yes
+## Pruebas
+```bash
+docker compose exec backend python -m pytest -v
+docker compose exec frontend npm test
 ```
 
-Si todavía no existe un operador, créalo con
-`docker compose exec backend python -m app.infrastructure.crear_usuario operador OPERADOR`.
-En <http://localhost:8000/docs> ejecuta `POST /api/v1/auth/login` con ese usuario,
-copia el `access_token` y pégalo en **Authorize**.
+## Comandos útiles
 
-| Escenario | Solicitud | Resultado |
+| Acción | Comando |
+|---|---|
+| Detener | `docker compose --profile frontend stop` |
+| Iniciar de nuevo | `docker compose --profile frontend up -d` |
+| Ver logs del backend | `docker compose logs -f backend` |
+| Borrar todo, incluidos los datos | `docker compose --profile frontend down -v` |
+
+## Endpoints principales (prefijo `/api/v1`)
+
+| Método | Ruta | Rol |
 |---|---|---|
-| Entrada válida | En `POST /api/v1/carril/entrada`, envía `{"placa":"ABC123","confianza":0.95,"sede_id":1}` | `201`, evento `ENTRADA` y barrera `ABIERTA`. |
-| Normalización | Envía `{"placa":" abc-123 ","confianza":0.95,"sede_id":1}` | Se guarda `ABC123`. |
-| Placa inválida | Envía `{"placa":"AB-12","confianza":0.95,"sede_id":1}` | `422` con `Formato de placa inválido`, sin guardar un evento. |
-| Fuera de rango | Envía la lectura válida con `confianza: 1.1` | `422`, sin guardar un evento. |
-| Lectura de imagen | En `POST /api/v1/carril/entrada/imagen`, sube un PNG o JPEG y completa `sede_id` con `LECTOR_PLACAS=camara`. | EasyOCR extrae la placa y su confianza entre 0 y 1. |
+| POST | `/auth/login` | Público |
+| POST | `/carril/entrada` y `/carril/entrada/imagen` | Operador |
+| GET | `/carril/cupos`, `/carril/adentro`, `/carril/pendientes`, `/carril/movimientos` | Operador |
+| POST | `/carril/eventos/{evento_id}/validar` | Operador |
+| POST | `/carril/salida` | Operador |
+| GET | `/cobros/por-placa/{placa}` | Operador |
+| POST | `/cobros/{cobro_id}/pagos` (encabezado `Idempotency-Key`) | Operador |
+| GET / PUT | `/admin/tarifas`, `/admin/franjas`, `/admin/cupos` | Administrador |
+| GET | `/consultas/eventos` y `/consultas/cobros` | Administrador |
 
-Para ver la **barrera verde**, abre <http://localhost:8000/demo/carril>,
-pega el token de operador y registra la lectura precargada. Esta vista también
-acepta una imagen. Con confianza inferior a `UMBRAL_CONFIANZA` (0.80 por defecto)
-la lectura queda en `PENDIENTE_VALIDACION` y la barrera permanece cerrada.
-HU-04 conectará el cobro real.
+## Flujo de trabajo (Gitflow)
 
-Para comprobar qué quedó guardado en PostgreSQL, sustituye `parqueadero` por
-el usuario y la base de tu `.env` cuando sean distintos:
+- `main`: solo versiones liberadas (etiqueta `v1.0.0`).
+- `develop`: integración de las historias.
+- `feature/HUxx-descripcion`: una rama por historia de usuario, creada desde `develop`.
+- `release/x.y.z`: preparación de cada versión.
+- Todo cambio entra por pull request revisado por otro integrante. Los commits siguen Conventional Commits.
 
-```powershell
-docker compose exec db psql -U parqueadero -d parqueadero -c 'SELECT id, tipo, placa, fecha_hora, sede_id, confianza, barrera FROM eventos ORDER BY id;'
-```
+## Gestión
 
-## HU-13. Capturar la placa con la webcam
-
-Configura `LECTOR_PLACAS=camara` en `.env`, reconstruye el backend y aplica
-la migración. La primera lectura descarga los modelos de EasyOCR. Docker los
-mantiene en el volumen `easyocr_modelos`.
-
-```powershell
-docker compose up --build -d
-docker compose exec backend alembic upgrade head
-docker compose exec backend python -m pytest -v tests/test_hu13_camara.py
-```
-
-Si tu base está en el proyecto `parqueadero-hu01`, agrega
-`-p parqueadero-hu01` después de `docker compose` en esos comandos.
-
-En <http://localhost:8000/demo/carril>, selecciona **Entrada**, pega un token
-de operador, elige la sede, pulsa **Activar cámara** y concede permiso al
-navegador. Acerca una placa de prueba a la webcam y pulsa **Capturar placa**.
-La captura se envía a `POST /api/v1/carril/entrada/imagen`.
-
-Dentro del horario de ingreso, una imagen sin placa válida crea un evento
-con `placa: null`, `confianza: 0` y barrera `PENDIENTE_VALIDACION`. Una placa
-válida con confianza inferior a `UMBRAL_CONFIANZA` queda en ese mismo estado
-y conserva la placa detectada. Esos eventos quedan disponibles para el
-flujo de validación manual de HU-07.
-
-Con `LECTOR_PLACAS=simulador`, usa el formulario de lectura simulada o
-`POST /api/v1/carril/entrada` con un JSON. La ruta de imagen devuelve
-`409` en ese modo. Reaplica Compose después de cambiar la variable en `.env`.
+- Tablero Scrum: https://github.com/users/AgudeloSamuel/projects/3
+- Sprint 1: 22 al 26 de noviembre de 2026 (HU-01 a HU-06 y HU-13).
+- Sprint 2: 27 al 30 de noviembre de 2026 (HU-07 a HU-12).
