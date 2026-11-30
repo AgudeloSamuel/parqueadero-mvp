@@ -15,8 +15,9 @@ CREATE TABLE usuarios (
     CONSTRAINT ck_usuarios_rol CHECK (rol IN ('OPERADOR', 'ADMIN'))
 );
 
-INSERT INTO alembic_version (version_num) VALUES ('0001_usuarios') RETURNING alembic_version.version_num;
+INSERT INTO alembic_version (version_num) VALUES ('0001_usuarios');
 
+-- Running upgrade 0001_usuarios -> 0002_eventos
 
 CREATE TABLE eventos (
     id SERIAL NOT NULL, 
@@ -34,6 +35,7 @@ CREATE TABLE eventos (
 
 UPDATE alembic_version SET version_num='0002_eventos' WHERE alembic_version.version_num = '0001_usuarios';
 
+-- Running upgrade 0002_eventos -> 0003_tarifas_cobros
 
 CREATE TABLE tarifas (
     id SERIAL NOT NULL, 
@@ -72,6 +74,7 @@ CREATE TABLE cobros (
 
 UPDATE alembic_version SET version_num='0003_tarifas_cobros' WHERE alembic_version.version_num = '0002_eventos';
 
+-- Running upgrade 0003_tarifas_cobros -> 0004_pagos
 
 CREATE TABLE pagos (
     id SERIAL NOT NULL, 
@@ -88,12 +91,15 @@ CREATE TABLE pagos (
 
 UPDATE alembic_version SET version_num='0004_pagos' WHERE alembic_version.version_num = '0003_tarifas_cobros';
 
+-- Running upgrade 0004_pagos -> 0005_lectura_sin_placa
 
 ALTER TABLE eventos ALTER COLUMN placa DROP NOT NULL;
 
 ALTER TABLE eventos ALTER COLUMN tipo_vehiculo DROP NOT NULL;
 
 UPDATE alembic_version SET version_num='0005_lectura_sin_placa' WHERE alembic_version.version_num = '0004_pagos';
+
+-- Running upgrade 0005_lectura_sin_placa -> 0006_cupos
 
 CREATE TABLE cupos (
     tipo_vehiculo VARCHAR(12) NOT NULL, 
@@ -110,6 +116,7 @@ CREATE INDEX ix_eventos_ocupacion ON eventos (sede_id, tipo_vehiculo, placa, id)
 
 UPDATE alembic_version SET version_num='0006_cupos' WHERE alembic_version.version_num = '0005_lectura_sin_placa';
 
+-- Running upgrade 0006_cupos -> 0007_capacidad_70
 
 UPDATE cupos SET capacidad=70 WHERE cupos.tipo_vehiculo IN ('CARRO', 'MOTO');
 
@@ -127,6 +134,7 @@ ALTER TABLE eventos ADD COLUMN placa_leida VARCHAR(20);
 
 UPDATE alembic_version SET version_num='0008_lectura_manual' WHERE alembic_version.version_num = '0007_capacidad_70';
 
+-- Running upgrade 0008_lectura_manual -> 0009_parametros
 
 CREATE TABLE parametros (
     clave VARCHAR(40) NOT NULL, 
@@ -137,5 +145,9 @@ CREATE TABLE parametros (
 INSERT INTO parametros (clave, valor) VALUES ('INICIO_NOCTURNA', '17:30');
 
 UPDATE alembic_version SET version_num='0009_parametros' WHERE alembic_version.version_num = '0008_lectura_manual';
+
+
+INSERT INTO usuarios (username, password_hash, rol) VALUES ('admin', '$2b$12$xm2N28Mo0Wwhx953xlAgB.jdD1zl9/w4O8BXFT58FJ6yi.0BBersa', 'ADMIN');
+INSERT INTO usuarios (username, password_hash, rol) VALUES ('operador', '$2b$12$Uwp0TxBOzyz1qI4/lnLYYOm4AUk1kokynZ5kQ9RgRm2Kx0IvU/ypq', 'OPERADOR');
 
 COMMIT;

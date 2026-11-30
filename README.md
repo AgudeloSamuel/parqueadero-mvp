@@ -3,7 +3,7 @@
 Sistema de control de ingreso, cobro y salida de vehículos por lectura de placa.
 Proyecto de **Ingeniería de Software II**, Universidad Autónoma de Manizales (2026).
 
-**Versión:** 1.0.0
+**Versión:** 1.0.1
 
 ## Equipo
 
@@ -115,7 +115,7 @@ docker compose exec backend python -m app.infrastructure.crear_usuario operador 
 
 **Opción B: script SQL completo** (incluye usuarios de demostración)
 ```bash
-docker compose cp parqueadero_mvp.sql db:/tmp/parqueadero_mvp.sql
+docker compose cp db/parqueadero_mvp.sql db:/tmp/parqueadero_mvp.sql
 docker compose exec db psql -U parqueadero -d parqueadero -v ON_ERROR_STOP=1 -f /tmp/parqueadero_mvp.sql
 ```
 Usuarios de demostración: `admin / Admin123` y `operador / Operador123`. Elimínalos en un entorno real.

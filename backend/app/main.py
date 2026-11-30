@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import accesos, admin_cupos, admin_tarifas, auth, carril, cobros, consultas
 
-app = FastAPI(title="MVP Parqueadero", version="1.0.0")
+app = FastAPI(title="MVP Parqueadero", version="1.0.1")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
